@@ -1,59 +1,64 @@
 # Etimologia do Dia
 
-A daily quiz: one Portuguese word a day, and you guess the language it comes from.
-After answering you see the path the word took into Portuguese (e.g. *Sânscrito → Persa → Árabe → Português*),
-its source form and a short note. Interface in Portuguese and English.
+Um jogo diário: uma palavra portuguesa por dia, e tens de adivinhar de que língua vem.
+Depois de responder, vês o caminho que a palavra fez até ao português (por exemplo, *Sânscrito → Persa → Árabe → Português*),
+a forma de origem e uma curiosidade.
 
-It's a plain static site (HTML + CSS + JS, no build step, no backend), made for GitHub Pages.
+Joga em **https://a-nelas.github.io/etymology-quizz/**
 
-## Features
+É um site estático (HTML + CSS + JS, sem compilação nem servidor), feito para o GitHub Pages.
 
-- A new word every day at local midnight, the same word for everyone on the same date
-- Four options; languages the word passed through are never offered as wrong answers, so there is only one right answer
-- Stats (played, win %, current and best streak) and a history of your words, stored in `localStorage`
-- Share button (copies a spoiler-free result to the clipboard, or uses the share sheet on mobile)
-- PT / EN toggle, light and dark themes, mobile layout
-- Practice mode: `?date=2027-01-15` opens the word for any date without touching your stats
+## Funcionalidades
 
-## Files
+- Uma palavra nova todos os dias à meia-noite (hora local), a mesma para toda a gente na mesma data
+- Quatro opções; as línguas por onde a palavra passou nunca aparecem como opção errada, por isso há sempre uma só resposta certa
+- Estatísticas (jogadas, % de acertos, sequência atual e melhor sequência) e histórico das tuas palavras, guardados no `localStorage`
+- Botão de partilha (copia um resultado sem revelar a resposta, ou abre o menu de partilha no telemóvel)
+- Tema claro e escuro, adaptado a telemóvel
+- Modo treino: `?date=2027-01-15` abre a palavra de qualquer dia sem mexer nas estatísticas
 
-| File | What it is |
+## Ficheiros
+
+| Ficheiro | O que é |
 | --- | --- |
-| `index.html` | Page markup |
-| `style.css` | Styles |
-| `app.js` | Daily selection, quiz logic, stats, sharing |
-| `words.js` | The word list and the list of origin languages |
+| `index.html` | Estrutura da página |
+| `style.css` | Estilos |
+| `app.js` | Escolha da palavra do dia, lógica do jogo, estatísticas, partilha |
+| `words.js` | A lista de palavras e a lista de línguas de origem |
 
-## Run locally
+## Correr localmente
 
-Open `index.html` in a browser, or serve the folder:
+Abre o `index.html` no navegador, ou serve a pasta:
 
 ```
 python -m http.server 8000
 ```
 
-## Publish on GitHub Pages
+## Publicar no GitHub Pages
 
-1. Push this folder to a GitHub repository.
-2. In the repository, go to **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**, branch `main`, folder `/ (root)`.
-4. The site appears at `https://<user>.github.io/<repo>/` after a minute or so.
+1. Envia esta pasta para um repositório no GitHub.
+2. No repositório, vai a **Settings → Pages**.
+3. Em **Build and deployment**, escolhe **Deploy from a branch**, ramo `main`, pasta `/ (root)`.
+4. O site fica disponível em `https://<utilizador>.github.io/<repositório>/` passado um minuto.
 
-## Adding words
+## Acrescentar palavras
 
-Append entries to `WORDS` in `words.js`:
+Junta entradas ao fim de `WORDS` em `words.js`:
 
 ```js
 { word: "alface", answer: "arabic", chain: ["arabic"], etymon: "al-khass",
-  meaning: { pt: "...", en: "..." },
-  note: { pt: "...", en: "..." } }
+  meaning: "planta hortícola de folhas verdes",
+  note: "Do árabe al-khass. ..." }
 ```
 
-- `answer` is the key from `ORIGINS` that counts as correct.
-- `chain` is the route into Portuguese, oldest first. Every language in it is excluded from the wrong options.
-- `avoid` (optional) excludes more languages from the wrong options, for words where another option would be arguably right.
+- `answer` é a chave de `ORIGINS` que conta como resposta certa.
+- `chain` é o caminho até ao português, do mais antigo para o mais recente. Nenhuma língua desta lista aparece como opção errada.
+- `avoid` (opcional) exclui mais línguas das opções erradas, para palavras em que outra opção também pudesse ser defendida.
 
-The daily order is a fixed shuffle of the whole list, so adding words changes which word falls on future days.
-Past results keep their word, so nobody's history is affected.
+A ordem diária é uma baralhação fixa da lista inteira, por isso acrescentar palavras muda as palavras dos dias futuros.
+Os resultados antigos guardam a sua palavra, por isso o histórico de ninguém é afetado.
 
-To renumber the puzzles or move day 1, change `LAUNCH` in `app.js`.
+Para renumerar os desafios ou mudar o dia 1, altera `LAUNCH` em `app.js`.
+
+Depois de alterar `app.js`, `words.js` ou `style.css`, aumenta o número `?v=` correspondente em `index.html`,
+para que quem já visitou o site não fique com a versão antiga em cache.

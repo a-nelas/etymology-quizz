@@ -9,39 +9,38 @@
   <meta property="og:description" content="Uma palavra portuguesa por dia. Adivinha de onde vem.">
   <meta name="theme-color" content="#f5efe3">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%238a3b24'/><text x='32' y='45' font-family='Georgia,serif' font-size='38' font-style='italic' fill='%23f5efe3' text-anchor='middle'>é</text></svg>">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <header class="top">
     <div class="brand">
-      <h1 data-i18n="title">Etimologia do Dia</h1>
+      <h1>Etimologia do Dia</h1>
       <p class="sub" id="puzzle-meta"></p>
     </div>
     <nav class="tools">
-      <button type="button" id="btn-lang" class="ghost" aria-label="Mudar língua / Change language">EN</button>
-      <button type="button" id="btn-stats" class="ghost" data-i18n-aria="stats">
+      <button type="button" id="btn-stats" class="ghost" aria-label="Estatísticas" title="Estatísticas">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
-      <button type="button" id="btn-help" class="ghost" data-i18n-aria="help">?</button>
+      <button type="button" id="btn-help" class="ghost" aria-label="Como jogar" title="Como jogar">?</button>
     </nav>
   </header>
 
   <main>
     <article class="card" id="card">
-      <p class="prompt" data-i18n="prompt">Qual é a origem da palavra</p>
+      <p class="prompt">Qual é a origem da palavra</p>
       <h2 class="word" id="word"></h2>
       <p class="meaning" id="meaning"></p>
 
-      <div class="options" id="options" role="group"></div>
+      <div class="options" id="options" role="group" aria-label="Línguas de origem possíveis"></div>
 
       <section class="reveal" id="reveal" hidden>
         <p class="verdict" id="verdict"></p>
         <p class="chain" id="chain"></p>
-        <p class="etymon"><span data-i18n="etymon">Étimo</span>: <em id="etymon"></em></p>
+        <p class="etymon">Étimo: <em id="etymon"></em></p>
         <p class="note" id="note"></p>
         <div class="after">
-          <button type="button" id="btn-share" class="primary" data-i18n="share">Partilhar</button>
-          <p class="next"><span data-i18n="next">Próxima palavra em</span> <strong id="countdown">--:--:--</strong></p>
+          <button type="button" id="btn-share" class="primary">Partilhar</button>
+          <p class="next">Próxima palavra em <strong id="countdown">--:--:--</strong></p>
         </div>
       </section>
     </article>
@@ -50,30 +49,33 @@
   </main>
 
   <footer class="foot">
-    <p data-i18n="footer">Uma palavra por dia, à meia-noite (hora local).</p>
+    <p>Uma palavra por dia, à meia-noite (hora local).</p>
   </footer>
 
   <dialog id="dlg-stats">
     <form method="dialog" class="dlg">
-      <h3 data-i18n="stats">Estatísticas</h3>
+      <h3>Estatísticas</h3>
       <div class="stats-grid" id="stats-grid"></div>
-      <h4 data-i18n="history">As tuas palavras</h4>
+      <h4>As tuas palavras</h4>
       <ol class="history" id="history"></ol>
-      <button class="primary" value="close" data-i18n="close">Fechar</button>
+      <button class="primary" value="close">Fechar</button>
     </form>
   </dialog>
 
   <dialog id="dlg-help">
     <form method="dialog" class="dlg">
-      <h3 data-i18n="helpTitle">Como jogar</h3>
-      <div id="help-body"></div>
-      <button class="primary" value="close" data-i18n="close">Fechar</button>
+      <h3>Como jogar</h3>
+      <p>Todos os dias há uma palavra portuguesa nova. Escolhe a língua de onde ela vem — tens uma só tentativa.</p>
+      <p>Depois de responder, vês o caminho que a palavra fez até ao português, a forma original e uma curiosidade.</p>
+      <p>As opções erradas nunca incluem línguas por onde a palavra passou, por isso há sempre uma só resposta certa.</p>
+      <p>As tuas estatísticas ficam guardadas apenas neste navegador.</p>
+      <button class="primary" value="close">Fechar</button>
     </form>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="words.js"></script>
-  <script src="app.js"></script>
+  <script src="words.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
