@@ -37,40 +37,59 @@
   }
 
   // ── Sprites ──────────────────────────────────────────
-  var CAT_PAL = { k: "#1c120d", o: "#d9822b", d: "#a85d1c", l: "#f2b45f", w: "#f4e6cc", p: "#e58a8a", g: "#8ee06f", z: "#f4e6cc" };
+  // Gato malhado laranja. K contorno · O pelo · H luz · S sombra · T riscas · C creme · P rosa · G olhos
+  var CAT_PAL = { K: "#2a160c", O: "#e08a3c", H: "#f4b36a", S: "#b8652a", T: "#a4541f", C: "#f6e2c0", P: "#e8909a", G: "#9be07a" };
 
-  // Gato a dormir, enrolado (a cabeça à esquerda).
-  var CAT_SLEEP = sprite([
-    "  k   k             ",
-    " kok kok   kkkkkk   ",
-    " kooookok kooooook  ",
-    "kooooooookooodoooook ",
-    "kokkookkkoooooddoook ",
-    "kowwwpwwkooooooodook ",
-    " kowwwwkoooooooooook ",
-    "  kkkkooooooooooooook",
-    "  kllllllllloooooook ",
-    "   kkkkkkkkkkkkkkkk  "
-  ], CAT_PAL);
+  // A dormir, enrolado: cabeça pousada nas patas à esquerda, cauda à frente.
+  var SLEEP_ROWS = [
+    "..K.....K.......................",
+    ".KPK...KPK........KKKKKK........",
+    ".KPOKKKOPK.....KKKHHHHHHKKK.....",
+    ".KOOOTOOOK...KKHHOOTOOOTOHHKK...",
+    "KOOTOOOTOOK.KOOTOOOTOOOTOOOTOK..",
+    "KOOOOOOOOOKOOOOTOOOTOOOTOOOTOOK.",
+    "KOKKOOOKKOKOOOOTOOOOOOOSOOOTOOOK",
+    "KOOCCPCCOOKOOOOOOOOOOOSOOOOOOOOK",
+    "KSCCCKCCCSKOOOOOOOOOOOSOOOOOOOSK",
+    "KCCCCKCCCCKSSOOOOOOOOOOSOOOOOSSK",
+    "KCCCCKCCCCKSSSSSSSSSSSSSCCCCSSSK",
+    "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+    ".KTTOOOTOOOTOOOTOOOTOOOTOOOOOOK.",
+    ".KTTSSSTSSSTSSSTSSSTSSSTSSSSSSK.",
+    "..KKKKKKKKKKKKKKKKKKKKKKKKKKKK.."
+  ];
+  var CAT_SLEEP = sprite(SLEEP_ROWS, CAT_PAL);
 
-  // Gato acordado, sentado.
+  // Meio acordado: um olho aberto e a orelha direita mexida.
+  var CAT_TWITCH = sprite(SLEEP_ROWS.map(function (r, i) {
+    if (i === 0) return "..K......K......................";
+    if (i === 6) return r.slice(0, 2) + "GK" + r.slice(4);
+    return r;
+  }), CAT_PAL);
+
+  // Acordado, sentado de frente.
   var CAT_SIT = sprite([
-    " k    k     ",
-    "kok  kok    ",
-    "kookkook    ",
-    "koooooook   ",
-    "kgkoogkok   ",
-    "koooopook   ",
-    " kowwwok    ",
-    "  kowwok   k",
-    " koowwook kok",
-    "kooowwoook ok",
-    "kooowwoookok",
-    "koodwwdook k",
-    "kooowwoook  ",
-    " kooooook   ",
-    " kwk  kwk   ",
-    "  kkkkkk    "
+    ".K..........K.....",
+    ".KK........KK.....",
+    ".KPK......KPK.....",
+    ".KPOKKKKKKOPK.....",
+    ".KOOOTOOTOOOK.....",
+    "KOOOOOTTOOOOOK....",
+    "KOGGOOOOOOGGOK....",
+    "KOGKOOOOOOGKOK....",
+    "KOOOOCPPCOOOOK....",
+    ".KOOCCKKCCOOK.....",
+    "..KKOCCCCOKK......",
+    "..KOOCCCCOOK......",
+    ".KOTOCCCCOTOK.....",
+    ".KOOOCCCCOOOK...K.",
+    "KOTOOCCCCOOTOK.KTK",
+    "KOOOOCCCCOOOOK.KOK",
+    "KOTOOCCCCOOTOKKOK.",
+    "KOOOOCCCCOOOOKOK..",
+    "KSOOKCCCCKOOSKK...",
+    "KSOKCCKKCCKOSK....",
+    ".KKKKKKKKKKKKK...."
   ], CAT_PAL);
 
   var HEART = sprite([" pp pp", "pppppp", " pppp ", "  pp  "], { p: "#ff6f91" });
@@ -159,9 +178,9 @@
     var lsx = Math.min(58, Math.floor(W * 0.18));
     var stackL = stack(c, lsx, floorY, 3, r);
     candles.push({ x: lsx + 6, y: stackL - 9, phase: 0 });
-    var rsx = W - 40;
-    var stackR = stack(c, rsx, floorY, 2, r);
-    catPos = { x: rsx - 1, y: stackR - 10 };
+    var rsx = W - 42;
+    var stackR = stack(c, rsx, floorY, 2, r, 36);
+    catPos = { x: rsx + 2, y: stackR - 15 };
     candles.push({ x: rsx - 12, y: floorY - 9, phase: 2 });
     candles.forEach(function (k) { candleBody(c, k.x, k.y); });
 
@@ -246,10 +265,10 @@
     });
   }
 
-  function stack(c, x, base, n, r) {
+  function stack(c, x, base, n, r, w0) {
     var y = base;
     for (var i = 0; i < n; i++) {
-      var w = 20 - i * 2, col = BOOK_COLS[Math.floor(r() * BOOK_COLS.length)];
+      var w = (w0 || 20) - i * 2, col = BOOK_COLS[Math.floor(r() * BOOK_COLS.length)];
       y -= 4;
       rect(c, x + i, y, w, 4, col);
       rect(c, x + i, y, w, 1, shade(col, 1.4));
@@ -397,34 +416,39 @@
     if (cat.state === "twitch" && t > 2500) setCat("sleep");
     if (cat.state === "startled" && t > 2200) setCat("sleep");
 
+    var bottom = y + CAT_SLEEP.height; // assente na pilha de livros
+
     if (cat.state === "happy" || cat.state === "startled") {
-      var jump = cat.state === "startled" ? Math.max(0, Math.round(5 - t / 60)) : (t < 400 ? Math.round(Math.sin(t / 400 * 3.14) * 3) : 0);
-      ctx.drawImage(CAT_SIT, x + 4, y - 6 - jump);
+      var jump = cat.state === "startled" ? Math.max(0, Math.round(6 - t / 60)) : (t < 400 ? Math.round(Math.sin(t / 400 * 3.14) * 3) : 0);
+      var sx = x + 6, sy = bottom - CAT_SIT.height - jump;
+      ctx.drawImage(CAT_SIT, sx, sy);
       if (cat.state === "happy") {
         for (var h = 0; h < 3; h++) {
           var ht = (t / 1000 + h * 0.45) % 1.5;
-          if (t < 3800) { ctx.globalAlpha = Math.max(0, 1 - ht / 1.5); ctx.drawImage(HEART, x + 2 + h * 5, y - 12 - ht * 14); ctx.globalAlpha = 1; }
+          if (t < 3800) { ctx.globalAlpha = Math.max(0, 1 - ht / 1.5); ctx.drawImage(HEART, sx - 2 + h * 6, sy - 6 - ht * 14); ctx.globalAlpha = 1; }
         }
       } else if (t < 1500) {
-        ctx.drawImage(BANG, x + 8, y - 16 - jump);
+        ctx.drawImage(BANG, sx + 6, sy - 8);
       }
       return;
     }
 
-    // a dormir: o corpo sobe e desce, a cauda abana
+    // A dormir: a cabeça fica parada, o dorso sobe e desce, a ponta da cauda mexe.
+    var img = cat.state === "twitch" ? CAT_TWITCH : CAT_SLEEP;
     var breath = reduced ? 0 : (Math.sin(now / 900) > 0.2 ? 1 : 0);
-    ctx.drawImage(CAT_SLEEP, 0, 0, 9, 10, x, y, 9, 10);
-    ctx.drawImage(CAT_SLEEP, 9, 0, 12, 10, x + 9, y - breath, 12, 10);
-    if (breath) rect(ctx, x + 9, y + 9, 12, 1, "#1c120d");
-    var tail = reduced ? 0 : Math.floor(now / 600) % 4;
-    if (tail === 1 || tail === 2) { rect(ctx, x + 1, y + 8, 2, 1, "#f2b45f"); rect(ctx, x, y + 7, 1, 1, "#1c120d"); }
+    ctx.drawImage(img, 0, 0, 11, 11, x, y, 11, 11);                 // cabeça e patas
+    ctx.drawImage(img, 11, 0, 21, 11, x + 11, y - breath, 21, 11);   // dorso
+    if (breath) ctx.drawImage(img, 11, 10, 21, 1, x + 11, y + 10, 21, 1);
+    ctx.drawImage(img, 0, 11, 32, 4, x, y + 11, 32, 4);              // cauda à frente
+    if (!reduced && Math.floor(now / 500) % 6 === 1) {               // a ponta da cauda mexe
+      rect(ctx, x + 1, y + 12, 1, 2, "#a4541f");
+      rect(ctx, x, y + 12, 1, 2, "#2a160c");
+      rect(ctx, x + 1, y + 14, 1, 1, "#2a160c");
+    }
 
-    if (cat.state === "twitch") {
-      rect(ctx, x + 2, y + 4, 1, 1, "#8ee06f");               // um olho abre
-      if (Math.floor(t / 150) % 2) rect(ctx, x + 6, y - 1, 1, 1, "#1c120d"); // a orelha mexe
-    } else if (!reduced) {
+    if (cat.state !== "twitch" && !reduced) {
       var zt = (now / 1400) % 2;
-      if (zt < 1.4) { ctx.globalAlpha = Math.max(0, 1 - zt / 1.4); ctx.drawImage(ZED, x - 3 - Math.round(zt * 3), y - 4 - Math.round(zt * 8)); ctx.globalAlpha = 1; }
+      if (zt < 1.4) { ctx.globalAlpha = Math.max(0, 1 - zt / 1.4); ctx.drawImage(ZED, x - 2 - Math.round(zt * 3), y - 2 - Math.round(zt * 8)); ctx.globalAlpha = 1; }
     }
   }
 

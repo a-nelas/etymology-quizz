@@ -1,4 +1,4 @@
-# Etimologia do Dia
+# Etimologia: diariamente
 
 Um jogo diário: uma palavra portuguesa por dia, e tens de adivinhar de que língua vem.
 Depois de responder, vês o caminho que a palavra fez até ao português (por exemplo, *Sânscrito → Persa → Árabe → Português*),

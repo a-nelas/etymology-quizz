@@ -100,7 +100,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   letter-spacing: .02em;
 }
 .sub { margin: 2px 0 0; color: var(--parch-2); font-size: 16px; text-shadow: 2px 2px 0 var(--wood-darker); }
-.tools { display: flex; gap: 12px; }
+.tools { display: flex; gap: 12px; flex-shrink: 0; }
 
 .pxbtn {
   display: grid;
@@ -183,11 +183,11 @@ main { flex: 1; }
 .prompt { margin: 0; color: var(--ink-soft); font-size: 15px; letter-spacing: .08em; text-transform: uppercase; }
 .word {
   margin: 6px 0 4px;
-  font-size: clamp(38px, 7.5vw, 56px);
-  font-weight: 700;
-  line-height: 1.05;
+  font-size: clamp(36px, 7vw, 50px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: .06em;
   color: var(--ink);
-  text-shadow: 3px 3px 0 var(--parch-dark);
   word-break: break-word;
 }
 .meaning { margin: 0 0 18px; color: var(--ink-soft); font-size: 17px; }
@@ -450,7 +450,8 @@ dialog::backdrop { background: rgba(10, 6, 4, .7); }
 @media (max-width: 420px) {
   .wrap { padding: 10px 10px 6px; }
   .sign { padding: 8px 10px; margin-bottom: 16px; }
-  .brand h1 { font-size: 22px; white-space: nowrap; }
+  .brand { min-width: 0; }
+  .brand h1 { font-size: 22px; }
   .sub { font-size: 14px; }
   .tools { gap: 6px; }
   .pxbtn { min-width: 34px; height: 34px; padding: 0 4px; }

@@ -170,7 +170,7 @@
     var tried = choicesOf(attempt);
 
     $("word").textContent = e.word;
-    $("meaning").textContent = e.meaning;
+    $("meaning").textContent = "(" + e.meaning + ")";
 
     var box = $("options");
     box.innerHTML = "";

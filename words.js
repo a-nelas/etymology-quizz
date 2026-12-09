@@ -1,4 +1,4 @@
-// Etimologia do Dia — lista de palavras.
+// Etimologia: diariamente — lista de palavras.
 //
 // Cada entrada:
 //   word     a palavra portuguesa mostrada no jogo
