@@ -5,7 +5,6 @@
   var LAUNCH = Date.UTC(2026, 11, 9); // 2026-12-09
   var ORDER_SEED = 20261209;
   var STORE_KEY = "etimologia-do-dia:v1";
-  var COMMON = ["latin", "greek", "arabic", "french", "english", "germanic", "tupi"];
 
   // ── Utilitários ──────────────────────────────────────
   function $(id) { return document.getElementById(id); }
@@ -71,6 +70,7 @@
   // ── Desafio de um dado dia ───────────────────────────
   var WORDS = window.WORDS;
   var ORIGINS = window.ORIGINS;
+  var DECOYS = window.DECOYS || {};
   var ORDER = shuffle(WORDS.map(function (_, i) { return i; }), mulberry32(ORDER_SEED));
 
   function puzzleFor(key) {
@@ -80,12 +80,19 @@
 
     var blocked = {};
     [entry.answer].concat(entry.chain || [], entry.avoid || []).forEach(function (k) { blocked[k] = true; });
-    var free = function (k) { return !blocked[k]; };
 
-    var picks = shuffle(COMMON.filter(free), rng).slice(0, 1);
-    picks.forEach(function (k) { blocked[k] = true; });
-    var rest = shuffle(Object.keys(ORIGINS).filter(free), rng);
-    picks = picks.concat(rest.slice(0, 3 - picks.length));
+    // Opções erradas: primeiro as línguas com que a resposta se confunde,
+    // depois as que se confundem com essas, e só por fim qualquer outra.
+    var picks = [];
+    function take(list) {
+      shuffle(list || [], rng).forEach(function (k) {
+        if (picks.length < 3 && !blocked[k] && ORIGINS[k]) { picks.push(k); blocked[k] = true; }
+      });
+    }
+    var near = DECOYS[entry.answer] || [];
+    take(near);
+    near.forEach(function (k) { take(DECOYS[k]); });
+    take(Object.keys(ORIGINS));
 
     return {
       key: key,
@@ -192,7 +199,6 @@
 
     $("etymon").textContent = e.etymon;
     $("note").textContent = e.note;
-    $("btn-share").hidden = practice;
     $("countdown").parentElement.hidden = practice;
   }
 
@@ -238,47 +244,7 @@
     });
   }
 
-  // ── Partilha / contagem decrescente / aviso ──────────
-  var toastTimer;
-  function toast(msg) {
-    var el = $("toast");
-    el.textContent = msg;
-    el.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 1800);
-  }
-
-  function share() {
-    var r = currentResult();
-    if (!r) return;
-    var s = computeStats();
-    var url = location.origin + location.pathname;
-    var text = [
-      "Etimologia do Dia #" + puzzle.number,
-      (r.correct ? "🟩 Acertei" : "🟥 Errei") + (s.streak > 1 ? " · 🔥 " + s.streak + " dias seguidos" : ""),
-      url
-    ].join("\n");
-    if (navigator.share && /Mobi|Android/i.test(navigator.userAgent)) {
-      navigator.share({ text: text }).catch(function () {});
-      return;
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { toast("Copiado!"); }, function () { fallbackCopy(text); });
-    } else {
-      fallbackCopy(text);
-    }
-  }
-
-  function fallbackCopy(text) {
-    var ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand("copy"); toast("Copiado!"); } catch (e) { /* ignorar */ }
-    document.body.removeChild(ta);
-  }
-
+  // ── Contagem decrescente ─────────────────────────────
   function tick() {
     var now = new Date();
     if (!practice && dateKey(now) !== todayKey) { location.reload(); return; }
@@ -290,7 +256,6 @@
   // ── Ligações ─────────────────────────────────────────
   $("btn-stats").addEventListener("click", function () { renderStats(); $("dlg-stats").showModal(); });
   $("btn-help").addEventListener("click", function () { $("dlg-help").showModal(); });
-  $("btn-share").addEventListener("click", share);
   document.querySelectorAll("dialog").forEach(function (d) {
     d.addEventListener("click", function (ev) { if (ev.target === d) d.close(); });
   });

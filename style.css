@@ -177,7 +177,7 @@ main {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: .75rem 1rem;
   margin-top: 1.5rem;
 }
@@ -257,24 +257,6 @@ dialog::backdrop { background: rgba(20, 14, 10, .45); }
 .history .w { font-family: var(--serif); font-style: italic; }
 .history .o { color: var(--muted); text-align: right; }
 .history .empty { color: var(--muted); justify-content: center; }
-
-/* ── Toast ────────────────────────────────────────── */
-.toast {
-  position: fixed;
-  left: 50%;
-  bottom: 1.5rem;
-  transform: translate(-50%, 1rem);
-  padding: .6rem 1.1rem;
-  border-radius: 999px;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: .9rem;
-  font-weight: 600;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .2s, transform .2s;
-}
-.toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }

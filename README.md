@@ -11,9 +11,10 @@ Joga em **https://a-nelas.github.io/etymology-quizz/**
 ## Funcionalidades
 
 - Uma palavra nova todos os dias à meia-noite (hora local), a mesma para toda a gente na mesma data
-- Quatro opções; as línguas por onde a palavra passou nunca aparecem como opção errada, por isso há sempre uma só resposta certa
+- Quatro opções credíveis: as erradas são línguas com que a certa se confunde facilmente (para uma palavra tupi, por exemplo, quimbundo, quíchua ou náuatle)
+- As línguas por onde a palavra passou nunca aparecem como opção errada, por isso há sempre uma só resposta certa
+- Mais de 140 palavras de mais de 35 línguas, do árabe e do tupi ao inuíte, ao iorubá, ao tibetano e ao checo
 - Estatísticas (jogadas, % de acertos, sequência atual e melhor sequência) e histórico das tuas palavras, guardados no `localStorage`
-- Botão de partilha (copia um resultado sem revelar a resposta, ou abre o menu de partilha no telemóvel)
 - Tema claro e escuro, adaptado a telemóvel
 - Modo treino: `?date=2027-01-15` abre a palavra de qualquer dia sem mexer nas estatísticas
 
@@ -23,8 +24,8 @@ Joga em **https://a-nelas.github.io/etymology-quizz/**
 | --- | --- |
 | `index.html` | Estrutura da página |
 | `style.css` | Estilos |
-| `app.js` | Escolha da palavra do dia, lógica do jogo, estatísticas, partilha |
-| `words.js` | A lista de palavras e a lista de línguas de origem |
+| `app.js` | Escolha da palavra do dia, lógica do jogo, estatísticas |
+| `words.js` | A lista de palavras, a lista de línguas de origem e as opções erradas de cada língua |
 
 ## Correr localmente
 
@@ -54,6 +55,8 @@ Junta entradas ao fim de `WORDS` em `words.js`:
 - `answer` é a chave de `ORIGINS` que conta como resposta certa.
 - `chain` é o caminho até ao português, do mais antigo para o mais recente. Nenhuma língua desta lista aparece como opção errada.
 - `avoid` (opcional) exclui mais línguas das opções erradas, para palavras em que outra opção também pudesse ser defendida.
+
+Para uma língua nova, acrescenta-a a `ORIGINS` e a `DECOYS` (a lista das línguas com que se confunde, usadas como opções erradas).
 
 A ordem diária é uma baralhação fixa da lista inteira, por isso acrescentar palavras muda as palavras dos dias futuros.
 Os resultados antigos guardam a sua palavra, por isso o histórico de ninguém é afetado.
