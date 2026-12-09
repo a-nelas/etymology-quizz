@@ -28,9 +28,10 @@ Joga em **https://a-nelas.github.io/etymology-quizz/**
 | `index.html` | Estrutura da página |
 | `style.css` | Estilos |
 | `app.js` | Escolha da palavra do dia, lógica do jogo, estatísticas |
-| `scene.js` | O cenário da biblioteca, desenhado num canvas em pixel art (sem imagens) |
+| `scene.js` | O cenário da biblioteca, desenhado num canvas em pixel art |
 | `sfx.js` | Efeitos sonoros sintetizados com a Web Audio API (sem ficheiros de áudio) |
 | `fonts/` | A fonte Pixelify Sans e a sua licença (SIL Open Font License) |
+| `img/cat.png` | O gato, do [Pet Cats Pack](https://luizmelo.itch.io/pet-cat-pack) de LuizMelo (CC0) |
 | `words.js` | A lista de palavras, a lista de línguas de origem e as opções erradas de cada língua |
 
 ## Correr localmente

@@ -37,60 +37,11 @@
   }
 
   // ── Sprites ──────────────────────────────────────────
-  // Gato malhado laranja. K contorno · O pelo · H luz · S sombra · T riscas · C creme · P rosa · G olhos
-  var CAT_PAL = { K: "#2a160c", O: "#e08a3c", H: "#f4b36a", S: "#b8652a", T: "#a4541f", C: "#f6e2c0", P: "#e8909a", G: "#9be07a" };
-
-  // A dormir, enrolado: cabeça pousada nas patas à esquerda, cauda à frente.
-  var SLEEP_ROWS = [
-    "..K.....K.......................",
-    ".KPK...KPK........KKKKKK........",
-    ".KPOKKKOPK.....KKKHHHHHHKKK.....",
-    ".KOOOTOOOK...KKHHOOTOOOTOHHKK...",
-    "KOOTOOOTOOK.KOOTOOOTOOOTOOOTOK..",
-    "KOOOOOOOOOKOOOOTOOOTOOOTOOOTOOK.",
-    "KOKKOOOKKOKOOOOTOOOOOOOSOOOTOOOK",
-    "KOOCCPCCOOKOOOOOOOOOOOSOOOOOOOOK",
-    "KSCCCKCCCSKOOOOOOOOOOOSOOOOOOOSK",
-    "KCCCCKCCCCKSSOOOOOOOOOOSOOOOOSSK",
-    "KCCCCKCCCCKSSSSSSSSSSSSSCCCCSSSK",
-    "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
-    ".KTTOOOTOOOTOOOTOOOTOOOTOOOOOOK.",
-    ".KTTSSSTSSSTSSSTSSSTSSSTSSSSSSK.",
-    "..KKKKKKKKKKKKKKKKKKKKKKKKKKKK.."
-  ];
-  var CAT_SLEEP = sprite(SLEEP_ROWS, CAT_PAL);
-
-  // Meio acordado: um olho aberto e a orelha direita mexida.
-  var CAT_TWITCH = sprite(SLEEP_ROWS.map(function (r, i) {
-    if (i === 0) return "..K......K......................";
-    if (i === 6) return r.slice(0, 2) + "GK" + r.slice(4);
-    return r;
-  }), CAT_PAL);
-
-  // Acordado, sentado de frente.
-  var CAT_SIT = sprite([
-    ".K..........K.....",
-    ".KK........KK.....",
-    ".KPK......KPK.....",
-    ".KPOKKKKKKOPK.....",
-    ".KOOOTOOTOOOK.....",
-    "KOOOOOTTOOOOOK....",
-    "KOGGOOOOOOGGOK....",
-    "KOGKOOOOOOGKOK....",
-    "KOOOOCPPCOOOOK....",
-    ".KOOCCKKCCOOK.....",
-    "..KKOCCCCOKK......",
-    "..KOOCCCCOOK......",
-    ".KOTOCCCCOTOK.....",
-    ".KOOOCCCCOOOK...K.",
-    "KOTOOCCCCOOTOK.KTK",
-    "KOOOOCCCCOOOOK.KOK",
-    "KOTOOCCCCOOTOKKOK.",
-    "KOOOOCCCCOOOOKOK..",
-    "KSOOKCCCCKOOSKK...",
-    "KSOKCCKKCCKOSK....",
-    ".KKKKKKKKKKKKK...."
-  ], CAT_PAL);
+  // Gato: "Pet Cats Pack" de LuizMelo (CC0), em img/cat.png. Molduras de 26×17:
+  // 0 a dormir · 1 cabeça levantada · 2 sentado · 3-6 a miar · 7 de pé
+  var CAT_W = 26, CAT_H = 17;
+  var CAT_IMG = new Image();
+  CAT_IMG.src = "img/cat.png";
 
   var HEART = sprite([" pp pp", "pppppp", " pppp ", "  pp  "], { p: "#ff6f91" });
   var ZED = sprite(["zzz", " z ", "zzz"], { z: "#efe2c0" });
@@ -179,8 +130,8 @@
     var stackL = stack(c, lsx, floorY, 3, r);
     candles.push({ x: lsx + 6, y: stackL - 9, phase: 0 });
     var rsx = W - 42;
-    var stackR = stack(c, rsx, floorY, 2, r, 36);
-    catPos = { x: rsx + 2, y: stackR - 15 };
+    var stackR = stack(c, rsx, floorY, 2, r, 28);
+    catPos = { x: rsx + 1, y: stackR - CAT_H };
     candles.push({ x: rsx - 12, y: floorY - 9, phase: 2 });
     candles.forEach(function (k) { candleBody(c, k.x, k.y); });
 
@@ -389,8 +340,6 @@
     rect(ctx, spider.x - 1, sl, 3, 2, "#120a07");
     rect(ctx, spider.x - 2, sl + 1, 1, 1, "#120a07"); rect(ctx, spider.x + 2, sl + 1, 1, 1, "#120a07");
 
-    drawCat(now);
-
     // explosões de partículas
     for (var j = bursts.length - 1; j >= 0; j--) {
       var p = bursts[j];
@@ -407,6 +356,8 @@
     vg.addColorStop(1, "rgba(0,0,0,.55)");
     ctx.fillStyle = vg;
     ctx.fillRect(-2, -2, W + 4, H + 4);
+
+    drawCat(now); // por cima da vinheta, para o gato não ficar na sombra
   }
 
   function drawCat(now) {
@@ -415,40 +366,27 @@
     if (cat.state === "happy" && t > 4500) setCat("sleep");
     if (cat.state === "twitch" && t > 2500) setCat("sleep");
     if (cat.state === "startled" && t > 2200) setCat("sleep");
+    if (!CAT_IMG.complete || !CAT_IMG.naturalWidth) return;
 
-    var bottom = y + CAT_SLEEP.height; // assente na pilha de livros
+    var f = 0, hop = 0;
+    if (cat.state === "twitch") f = 1;                       // levanta a cabeça
+    else if (cat.state === "happy") f = (!reduced && t < 1200) ? 3 + Math.floor(t / 150) % 4 : 2; // mia e senta-se
+    else if (cat.state === "startled") {                     // salta e fica de pé
+      f = 7;
+      if (!reduced && t < 360) hop = Math.round(Math.sin(t / 360 * Math.PI) * 5);
+    }
+    ctx.drawImage(CAT_IMG, f * CAT_W, 0, CAT_W, CAT_H, x, y - hop, CAT_W, CAT_H);
 
-    if (cat.state === "happy" || cat.state === "startled") {
-      var jump = cat.state === "startled" ? Math.max(0, Math.round(6 - t / 60)) : (t < 400 ? Math.round(Math.sin(t / 400 * 3.14) * 3) : 0);
-      var sx = x + 6, sy = bottom - CAT_SIT.height - jump;
-      ctx.drawImage(CAT_SIT, sx, sy);
-      if (cat.state === "happy") {
-        for (var h = 0; h < 3; h++) {
-          var ht = (t / 1000 + h * 0.45) % 1.5;
-          if (t < 3800) { ctx.globalAlpha = Math.max(0, 1 - ht / 1.5); ctx.drawImage(HEART, sx - 2 + h * 6, sy - 6 - ht * 14); ctx.globalAlpha = 1; }
-        }
-      } else if (t < 1500) {
-        ctx.drawImage(BANG, sx + 6, sy - 8);
+    if (cat.state === "happy") {
+      for (var h = 0; h < 3; h++) {
+        var ht = (t / 1000 + h * 0.45) % 1.5;
+        if (t < 3800) { ctx.globalAlpha = Math.max(0, 1 - ht / 1.5); ctx.drawImage(HEART, x + 4 + h * 6, y - 6 - ht * 14); ctx.globalAlpha = 1; }
       }
-      return;
-    }
-
-    // A dormir: a cabeça fica parada, o dorso sobe e desce, a ponta da cauda mexe.
-    var img = cat.state === "twitch" ? CAT_TWITCH : CAT_SLEEP;
-    var breath = reduced ? 0 : (Math.sin(now / 900) > 0.2 ? 1 : 0);
-    ctx.drawImage(img, 0, 0, 11, 11, x, y, 11, 11);                 // cabeça e patas
-    ctx.drawImage(img, 11, 0, 21, 11, x + 11, y - breath, 21, 11);   // dorso
-    if (breath) ctx.drawImage(img, 11, 10, 21, 1, x + 11, y + 10, 21, 1);
-    ctx.drawImage(img, 0, 11, 32, 4, x, y + 11, 32, 4);              // cauda à frente
-    if (!reduced && Math.floor(now / 500) % 6 === 1) {               // a ponta da cauda mexe
-      rect(ctx, x + 1, y + 12, 1, 2, "#a4541f");
-      rect(ctx, x, y + 12, 1, 2, "#2a160c");
-      rect(ctx, x + 1, y + 14, 1, 1, "#2a160c");
-    }
-
-    if (cat.state !== "twitch" && !reduced) {
+    } else if (cat.state === "startled") {
+      if (t < 1500) ctx.drawImage(BANG, x + 22, y - 7 - hop);
+    } else if (cat.state === "sleep" && !reduced) {
       var zt = (now / 1400) % 2;
-      if (zt < 1.4) { ctx.globalAlpha = Math.max(0, 1 - zt / 1.4); ctx.drawImage(ZED, x - 2 - Math.round(zt * 3), y - 2 - Math.round(zt * 8)); ctx.globalAlpha = 1; }
+      if (zt < 1.4) { ctx.globalAlpha = Math.max(0, 1 - zt / 1.4); ctx.drawImage(ZED, x + 21 + Math.round(zt * 3), y + 3 - Math.round(zt * 8)); ctx.globalAlpha = 1; }
     }
   }
 
