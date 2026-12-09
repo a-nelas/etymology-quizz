@@ -9,7 +9,7 @@
   <meta property="og:description" content="Uma palavra portuguesa por dia. Adivinha de onde vem.">
   <meta name="theme-color" content="#f5efe3">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%238a3b24'/><text x='32' y='45' font-family='Georgia,serif' font-size='38' font-style='italic' fill='%23f5efe3' text-anchor='middle'>é</text></svg>">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <header class="top">
@@ -32,6 +32,7 @@
       <p class="meaning" id="meaning"></p>
 
       <div class="options" id="options" role="group" aria-label="Línguas de origem possíveis"></div>
+      <p class="tries" id="tries" aria-live="polite"></p>
 
       <section class="reveal" id="reveal" hidden>
         <p class="verdict" id="verdict"></p>
@@ -64,7 +65,7 @@
   <dialog id="dlg-help">
     <form method="dialog" class="dlg">
       <h3>Como jogar</h3>
-      <p>Todos os dias há uma palavra portuguesa nova. Escolhe a língua de onde ela vem — tens uma só tentativa.</p>
+      <p>Todos os dias há uma palavra portuguesa nova. Escolhe a língua de onde ela vem — tens duas tentativas.</p>
       <p>Depois de responder, vês o caminho que a palavra fez até ao português, a forma original e uma curiosidade.</p>
       <p>As opções erradas nunca incluem línguas por onde a palavra passou, por isso há sempre uma só resposta certa.</p>
       <p>As tuas estatísticas ficam guardadas apenas neste navegador.</p>
@@ -72,7 +73,7 @@
     </form>
   </dialog>
 
-  <script src="words.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="words.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

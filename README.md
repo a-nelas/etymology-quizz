@@ -11,6 +11,7 @@ Joga em **https://a-nelas.github.io/etymology-quizz/**
 ## Funcionalidades
 
 - Uma palavra nova todos os dias à meia-noite (hora local), a mesma para toda a gente na mesma data
+- Duas tentativas por palavra: um palpite errado fica riscado e podes tentar outra vez
 - Quatro opções credíveis: as erradas são línguas com que a certa se confunde facilmente (para uma palavra tupi, por exemplo, quimbundo, quíchua ou náuatle)
 - As línguas por onde a palavra passou nunca aparecem como opção errada, por isso há sempre uma só resposta certa
 - Mais de 140 palavras de mais de 35 línguas, do árabe e do tupi ao inuíte, ao iorubá, ao tibetano e ao checo

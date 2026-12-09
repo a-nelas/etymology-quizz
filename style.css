@@ -149,6 +149,13 @@ main {
 .opt.correct { border-color: var(--good); background: var(--good-bg); color: var(--good); }
 .opt.wrong { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
 .opt.dim { opacity: .45; }
+.opt.struck { text-decoration: line-through; animation: shake .35s ease-in-out; }
+@keyframes shake {
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
+}
+.tries { margin: 1rem 0 0; color: var(--muted); font-size: .92rem; }
+.tries.last { color: var(--bad); font-weight: 600; }
 
 /* ── Reveal ───────────────────────────────────────── */
 .reveal {

@@ -108,19 +108,28 @@
   var requested = parseKey(new URLSearchParams(location.search).get("date"));
   var practice = !!requested && dateKey(requested) !== todayKey;
   var puzzle = puzzleFor(practice ? dateKey(requested) : todayKey);
-  var practiceChoice = null;
+  var practiceAttempt = null;
+  var MAX_TRIES = 2;
 
   function originName(k) { return ORIGINS[k] || k; }
 
-  function currentResult() {
-    if (practice) return practiceChoice ? { choice: practiceChoice, correct: practiceChoice === puzzle.entry.answer } : null;
+  // Registos antigos (de antes das duas tentativas) só têm `choice` e estão terminados.
+  function choicesOf(r) { return r ? (r.choices || (r.choice ? [r.choice] : [])) : []; }
+  function isDone(r) { return !!r && r.done !== false; }
+
+  function currentAttempt() {
+    if (practice) return practiceAttempt;
     var r = state.history[puzzle.key];
     return r && r.word === puzzle.entry.word ? r : null;
   }
 
   // ── Estatísticas ─────────────────────────────────────
+  function finishedKeys() {
+    return Object.keys(state.history).filter(function (k) { return isDone(state.history[k]); });
+  }
+
   function computeStats() {
-    var keys = Object.keys(state.history).sort();
+    var keys = finishedKeys().sort();
     var played = keys.length, wins = 0, best = 0, run = 0, prev = null;
     keys.forEach(function (k) {
       var r = state.history[k];
@@ -130,8 +139,8 @@
       prev = k;
     });
     // Sequência atual: dias certos seguidos até hoje (ou até ontem, se hoje ainda não jogou).
-    var cur = 0, k = state.history[todayKey] ? todayKey : shiftKey(todayKey, -1);
-    while (state.history[k] && state.history[k].correct) { cur++; k = shiftKey(k, -1); }
+    var cur = 0, k = isDone(state.history[todayKey]) ? todayKey : shiftKey(todayKey, -1);
+    while (isDone(state.history[k]) && state.history[k].correct) { cur++; k = shiftKey(k, -1); }
     return { played: played, winPct: played ? Math.round((wins / played) * 100) : 0, streak: cur, best: best };
   }
 
@@ -154,7 +163,9 @@
 
   function render() {
     var e = puzzle.entry;
-    var result = currentResult();
+    var attempt = currentAttempt();
+    var done = isDone(attempt);
+    var tried = choicesOf(attempt);
 
     $("word").textContent = e.word;
     $("meaning").textContent = e.meaning;
@@ -166,24 +177,38 @@
       b.type = "button";
       b.className = "opt";
       b.textContent = originName(k);
-      if (result) {
+      if (done) {
         b.disabled = true;
         if (k === e.answer) b.classList.add("correct");
-        else if (k === result.choice) b.classList.add("wrong");
+        else if (tried.indexOf(k) >= 0) b.classList.add("wrong");
         else b.classList.add("dim");
+      } else if (tried.indexOf(k) >= 0) {
+        b.disabled = true;
+        b.classList.add("wrong", "struck");
       } else {
         b.addEventListener("click", function () { answer(k); });
       }
       box.appendChild(b);
     });
 
+    var tries = $("tries");
+    tries.hidden = done;
+    if (!done) {
+      tries.className = "tries" + (tried.length ? " last" : "");
+      tries.textContent = tried.length
+        ? "Não é " + originName(tried[tried.length - 1]) + ". Tens mais uma tentativa."
+        : "Tens duas tentativas.";
+    }
+
     var reveal = $("reveal");
-    reveal.hidden = !result;
-    if (!result) return;
+    reveal.hidden = !done;
+    if (!done) return;
 
     var v = $("verdict");
-    v.className = "verdict " + (result.correct ? "good" : "bad");
-    v.textContent = result.correct ? "Certo!" : "Não foi desta. A resposta era: " + originName(e.answer) + ".";
+    v.className = "verdict " + (attempt.correct ? "good" : "bad");
+    v.textContent = attempt.correct
+      ? (tried.length > 1 ? "Certo à segunda!" : "Certo à primeira!")
+      : "Não foi desta. A resposta era: " + originName(e.answer) + ".";
 
     var chain = $("chain");
     chain.innerHTML = "";
@@ -203,16 +228,27 @@
   }
 
   function answer(k) {
-    if (currentResult()) return;
+    var prev = currentAttempt();
+    if (isDone(prev)) return;
+    var choices = choicesOf(prev);
+    if (choices.indexOf(k) >= 0) return;
+    choices = choices.concat([k]);
     var correct = k === puzzle.entry.answer;
+    var attempt = {
+      word: puzzle.entry.word,
+      answer: puzzle.entry.answer,
+      choices: choices,
+      correct: correct,
+      done: correct || choices.length >= MAX_TRIES
+    };
     if (practice) {
-      practiceChoice = k;
+      practiceAttempt = attempt;
     } else {
-      state.history[puzzle.key] = { word: puzzle.entry.word, choice: k, correct: correct, answer: puzzle.entry.answer };
+      state.history[puzzle.key] = attempt; // guardado já, para que recarregar a página não devolva a tentativa
       save();
     }
     render();
-    $("reveal").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (attempt.done) $("reveal").scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   function renderStats() {
@@ -230,7 +266,7 @@
 
     var list = $("history");
     list.innerHTML = "";
-    var keys = Object.keys(state.history).sort().reverse();
+    var keys = finishedKeys().sort().reverse();
     if (!keys.length) {
       var li = document.createElement("li"); li.className = "empty"; li.textContent = "Ainda não jogaste."; list.appendChild(li);
     }
@@ -238,7 +274,8 @@
       var r = state.history[k];
       var li = document.createElement("li");
       var w = document.createElement("span"); w.className = "w"; w.textContent = (r.correct ? "✓ " : "✗ ") + r.word;
-      var o = document.createElement("span"); o.className = "o"; o.textContent = originName(r.answer) + " · " + formatDate(k);
+      var o = document.createElement("span"); o.className = "o";
+      o.textContent = originName(r.answer) + (r.correct && choicesOf(r).length > 1 ? " (à segunda)" : "") + " · " + formatDate(k);
       li.appendChild(w); li.appendChild(o);
       list.appendChild(li);
     });
