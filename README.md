@@ -16,7 +16,9 @@ Joga em **https://a-nelas.github.io/etymology-quizz/**
 - As línguas por onde a palavra passou nunca aparecem como opção errada, por isso há sempre uma só resposta certa
 - Mais de 200 palavras de 37 línguas, do árabe e do tupi ao inuíte, ao iorubá, ao tibetano e ao checo
 - Estatísticas (jogadas, % de acertos, sequência atual e melhor sequência) e histórico das tuas palavras, guardados no `localStorage`
-- Tema claro e escuro, adaptado a telemóvel
+- Visual de biblioteca antiga em pixel art: estantes, luar pela janela, pó a flutuar, velas e um gato que dorme e reage às respostas
+- Efeitos sonoros 8-bit, com botão para desligar (a escolha fica guardada)
+- Adaptado a telemóvel e a quem prefere menos movimento (`prefers-reduced-motion`)
 - Modo treino: `?date=2027-01-15` abre a palavra de qualquer dia sem mexer nas estatísticas
 
 ## Ficheiros
@@ -26,6 +28,9 @@ Joga em **https://a-nelas.github.io/etymology-quizz/**
 | `index.html` | Estrutura da página |
 | `style.css` | Estilos |
 | `app.js` | Escolha da palavra do dia, lógica do jogo, estatísticas |
+| `scene.js` | O cenário da biblioteca, desenhado num canvas em pixel art (sem imagens) |
+| `sfx.js` | Efeitos sonoros sintetizados com a Web Audio API (sem ficheiros de áudio) |
+| `fonts/` | A fonte Pixelify Sans e a sua licença (SIL Open Font License) |
 | `words.js` | A lista de palavras, a lista de línguas de origem e as opções erradas de cada língua |
 
 ## Correr localmente
@@ -64,5 +69,5 @@ Os resultados antigos guardam a sua palavra, por isso o histórico de ninguém �
 
 Para renumerar os desafios ou mudar o dia 1, altera `LAUNCH` em `app.js`.
 
-Depois de alterar `app.js`, `words.js` ou `style.css`, aumenta o número `?v=` correspondente em `index.html`,
+Depois de alterar `app.js`, `words.js`, `scene.js`, `sfx.js` ou `style.css`, aumenta o número `?v=` correspondente em `index.html`,
 para que quem já visitou o site não fique com a versão antiga em cache.

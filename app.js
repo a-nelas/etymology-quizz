@@ -109,6 +109,7 @@
   var practice = !!requested && dateKey(requested) !== todayKey;
   var puzzle = puzzleFor(practice ? dateKey(requested) : todayKey);
   var practiceAttempt = null;
+  var reducedMotion = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   var MAX_TRIES = 2;
 
   function originName(k) { return ORIGINS[k] || k; }
@@ -161,7 +162,8 @@
     }
   }
 
-  function render() {
+  // `justPicked`: a opção escolhida agora mesmo (para animar só o que acabou de acontecer).
+  function render(justPicked) {
     var e = puzzle.entry;
     var attempt = currentAttempt();
     var done = isDone(attempt);
@@ -179,21 +181,37 @@
       b.textContent = originName(k);
       if (done) {
         b.disabled = true;
-        if (k === e.answer) b.classList.add("correct");
+        if (k === e.answer) b.classList.add("correct", attempt.correct ? "hit" : "missed");
         else if (tried.indexOf(k) >= 0) b.classList.add("wrong");
         else b.classList.add("dim");
       } else if (tried.indexOf(k) >= 0) {
         b.disabled = true;
-        b.classList.add("wrong", "struck");
+        b.classList.add("wrong");
       } else {
         b.addEventListener("click", function () { answer(k); });
+        b.addEventListener("mouseenter", function () { Sfx.play("hover"); });
       }
+      if (k === justPicked && k !== e.answer) b.classList.add("shake");
       box.appendChild(b);
     });
 
+    // Velas: uma por tentativa; apaga-se uma a cada palpite errado.
+    var wrongCount = tried.filter(function (k) { return k !== e.answer; }).length;
+    var candles = $("candles");
+    candles.innerHTML = "";
+    for (var i = 0; i < MAX_TRIES; i++) {
+      var c = document.createElement("span");
+      c.className = "candle" + (i >= MAX_TRIES - wrongCount ? " out" : "");
+      c.appendChild(document.createElement("i")).className = "smoke";
+      candles.appendChild(c);
+    }
+
     var tries = $("tries");
-    tries.hidden = done;
-    if (!done) {
+    if (done) {
+      tries.className = "tries";
+      tries.textContent = !attempt.correct ? "As velas apagaram-se."
+        : (tried.length > 1 ? "Acertaste com a última vela." : "Acertaste à primeira.");
+    } else {
       tries.className = "tries" + (tried.length ? " last" : "");
       tries.textContent = tried.length
         ? "Não é " + originName(tried[tried.length - 1]) + ". Tens mais uma tentativa."
@@ -210,21 +228,53 @@
       ? (tried.length > 1 ? "Certo à segunda!" : "Certo à primeira!")
       : "Não foi desta. A resposta era: " + originName(e.answer) + ".";
 
+    // O caminho da palavra, em carimbos ligados por um trilho pontilhado.
     var chain = $("chain");
     chain.innerHTML = "";
     var steps = (e.chain && e.chain.length ? e.chain : [e.answer]).map(function (k) { return { k: k, label: originName(k) }; });
-    steps.push({ k: null, label: "Português" });
+    steps.push({ k: "pt", label: "Português" });
     steps.forEach(function (s, i) {
-      if (i) { var ar = document.createElement("span"); ar.className = "arrow"; ar.textContent = "→"; chain.appendChild(ar); }
+      if (i) { var ar = document.createElement("span"); ar.className = "path"; ar.setAttribute("aria-label", "para"); ar.textContent = "··›"; chain.appendChild(ar); }
       var sp = document.createElement("span");
-      sp.className = "step" + (s.k === e.answer ? " hl" : "");
+      sp.className = "stamp" + (s.k === e.answer ? " hl" : "") + (s.k === "pt" ? " pt" : "");
       sp.textContent = s.label;
       chain.appendChild(sp);
     });
 
     $("etymon").textContent = e.etymon;
-    $("note").textContent = e.note;
     $("countdown").parentElement.hidden = practice;
+
+    if (justPicked !== undefined) {
+      reveal.classList.remove("unroll");
+      void reveal.offsetWidth; // reinicia a animação
+      reveal.classList.add("unroll");
+      typeNote(e.note);
+    } else {
+      stopTyping();
+      $("note").textContent = e.note;
+    }
+  }
+
+  // Escreve a nota letra a letra; um clique mostra-a toda.
+  var typeTimer = null;
+  function stopTyping() {
+    clearInterval(typeTimer); typeTimer = null;
+    $("note").classList.remove("typing");
+  }
+  function typeNote(text) {
+    var el = $("note");
+    stopTyping();
+    if (reducedMotion) { el.textContent = text; return; }
+    var i = 0;
+    el.textContent = "";
+    el.classList.add("typing");
+    typeTimer = setInterval(function () {
+      i += 2;
+      el.textContent = text.slice(0, i);
+      if (i % 6 === 0 && text.charAt(i) !== " ") Sfx.play("type");
+      if (i >= text.length) { stopTyping(); el.textContent = text; }
+    }, 28);
+    el.onclick = function () { if (typeTimer) { stopTyping(); el.textContent = text; } };
   }
 
   function answer(k) {
@@ -247,8 +297,25 @@
       state.history[puzzle.key] = attempt; // guardado já, para que recarregar a página não devolva a tentativa
       save();
     }
-    render();
-    if (attempt.done) $("reveal").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    // Som e cenário
+    Sfx.play("select");
+    if (correct) {
+      setTimeout(function () { Sfx.play("correct"); }, 120);
+      Scene.fx("correct"); Scene.cat("happy");
+    } else if (attempt.done) {
+      setTimeout(function () { Sfx.play("fail"); }, 120);
+      Scene.fx("fail"); Scene.cat("startled");
+    } else {
+      setTimeout(function () { Sfx.play("wrong"); }, 120);
+      Scene.fx("wrong"); Scene.cat("twitch");
+    }
+
+    render(k);
+    if (attempt.done) {
+      setTimeout(function () {
+        $("reveal").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "nearest" });
+      }, 300);
+    }
   }
 
   function renderStats() {
@@ -291,14 +358,37 @@
   }
 
   // ── Ligações ─────────────────────────────────────────
-  $("btn-stats").addEventListener("click", function () { renderStats(); $("dlg-stats").showModal(); });
-  $("btn-help").addEventListener("click", function () { $("dlg-help").showModal(); });
+  function openDialog(id) { Sfx.play("open"); $(id).showModal(); }
+  $("btn-stats").addEventListener("click", function () { renderStats(); openDialog("dlg-stats"); });
+  $("btn-help").addEventListener("click", function () { openDialog("dlg-help"); });
   document.querySelectorAll("dialog").forEach(function (d) {
     d.addEventListener("click", function (ev) { if (ev.target === d) d.close(); });
+    d.addEventListener("close", function () { Sfx.play("close"); });
+  });
+
+  // Som: ligado por omissão; a escolha fica guardada.
+  function renderSound() {
+    var b = $("btn-sound"), m = !!state.muted;
+    b.classList.toggle("muted", m);
+    b.setAttribute("aria-pressed", String(!m));
+    b.setAttribute("aria-label", m ? "Som desligado" : "Som ligado");
+    b.title = m ? "Som desligado" : "Som ligado";
+  }
+  Sfx.setMuted(!!state.muted);
+  renderSound();
+  $("btn-sound").addEventListener("click", function () {
+    state.muted = !state.muted;
+    Sfx.setMuted(state.muted);
+    save();
+    renderSound();
+    Sfx.play("toggle");
   });
 
   renderHeader();
   render();
+  Scene.fx("open");
+  var done0 = currentAttempt();
+  if (isDone(done0) && done0.correct) Scene.cat("happy");
   tick();
   setInterval(tick, 1000);
 
