@@ -278,18 +278,20 @@
   function draw(now) {
     if (!running) return;
     requestAnimationFrame(draw);
-    if (now - last < 33) return; // ~30 fps chegam para pixel art
+    // Desenha a cada fotograma do ecrã; o movimento conta em "passos" de 1/30 s,
+    // para a velocidade ser igual a 60, 120 ou 144 Hz.
+    var dt = last ? Math.min(3, (now - last) / 33.3) : 1;
     last = now;
-    frame++;
+    frame += dt;
 
     var sx = 0, sy = 0;
-    if (shake > 0) { sx = (Math.random() < 0.5 ? -1 : 1); sy = (Math.random() < 0.5 ? -1 : 0); shake--; }
+    if (shake > 0) { sx = (Math.random() < 0.5 ? -1 : 1); sy = (Math.random() < 0.5 ? -1 : 0); shake -= dt; }
 
     ctx.setTransform(1, 0, 0, 1, sx, sy);
     ctx.drawImage(bg, 0, 0);
 
     // estrelas
-    stars.forEach(function (s, i) { if ((frame + i * 17) % 90 < 70) rect(ctx, s.x, s.y, 1, 1, "#e8e4c8"); });
+    stars.forEach(function (s, i) { if ((Math.floor(frame) + i * 17) % 90 < 70) rect(ctx, s.x, s.y, 1, 1, "#e8e4c8"); });
 
     // livro que abana de vez em quando
     if (!reduced && books.length) {
@@ -312,10 +314,11 @@
 
     // pó a flutuar
     dust.forEach(function (p, i) {
-      p.x += p.vx * (reduced ? 0.3 : 1); p.y += p.vy * (reduced ? 0.3 : 1) + Math.sin(now / 1800 + p.ph) * 0.02;
+      var sp = (reduced ? 0.3 : 1) * dt;
+      p.x += p.vx * sp; p.y += p.vy * sp + Math.sin(now / 1800 + p.ph) * 0.02 * dt;
       var lim = beamAt(p.y);
       var inBeam = lim && p.x > lim.a && p.x < lim.b;
-      if (p.x < -2 || p.x > W + 2 || p.y < 0 || p.y > floorY || (!inBeam && i < 50 && Math.random() < 0.01)) dust[i] = spawnDust(i >= 50);
+      if (p.x < -2 || p.x > W + 2 || p.y < 0 || p.y > floorY || (!inBeam && i < 50 && Math.random() < 0.01 * dt)) dust[i] = spawnDust(i >= 50);
       var a = (0.35 + 0.35 * Math.sin(now / 700 + p.ph)) * (inBeam ? 1 : 0.35);
       ctx.fillStyle = "rgba(255,240,200," + a.toFixed(2) + ")";
       ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
@@ -343,7 +346,7 @@
     // explosões de partículas
     for (var j = bursts.length - 1; j >= 0; j--) {
       var p = bursts[j];
-      p.x += p.vx; p.y += p.vy; p.vy += p.g; p.life--;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; p.life -= dt;
       if (p.life <= 0) { bursts.splice(j, 1); continue; }
       ctx.globalAlpha = Math.min(1, p.life / (p.max * 0.4));
       rect(ctx, p.x, p.y, 1, 1, p.col);
@@ -411,7 +414,7 @@
   window.addEventListener("resize", function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 120); });
   document.addEventListener("visibilitychange", function () {
     running = !document.hidden;
-    if (running) requestAnimationFrame(draw);
+    if (running) { last = 0; requestAnimationFrame(draw); }
   });
 
   resize();

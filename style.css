@@ -140,7 +140,7 @@ main { flex: 1; }
   padding: 10px;
   background: linear-gradient(90deg, #6e2620, #8a2f26 48%, #5e1f1a 50%, #8a2f26 52%, #6e2620);
   transform-origin: 50% 100%;
-  animation: book-open .6s steps(6) both;
+  animation: book-open .45s cubic-bezier(.2, .8, .2, 1) both;
 }
 .book::after { /* fita marcadora */
   content: "";
@@ -262,7 +262,7 @@ main { flex: 1; }
     inset 14px 0 0 0 rgba(0,0,0,.18),
     inset 18px 0 0 0 var(--gold),
     inset 22px 0 0 0 rgba(0,0,0,.18);
-  transition: transform .08s steps(2);
+  transition: transform .12s ease-out;
 }
 .opt:nth-child(1) { --spine: #7a2e2e; }
 .opt:nth-child(2) { --spine: #2e5a3a; }
@@ -285,7 +285,7 @@ main { flex: 1; }
     linear-gradient(var(--red-light), var(--red-light)) 66.6% 0 / 25% 4px no-repeat,
     linear-gradient(var(--red-light), var(--red-light)) 100% 4px / 25% 4px no-repeat;
 }
-.opt.correct { --spine: var(--green); --frame: var(--gold-light); animation: glow 1s steps(2) infinite alternate; }
+.opt.correct { --spine: var(--green); --frame: var(--gold-light); animation: glow 1.2s ease-in-out infinite alternate; }
 .opt.correct::after {
   content: "CERTO";
   position: absolute;
@@ -298,7 +298,7 @@ main { flex: 1; }
   line-height: 1.4;
   text-shadow: none;
   transform: translateY(-50%) rotate(-8deg);
-  animation: stamp .35s steps(3) both;
+  animation: stamp .3s cubic-bezier(.3, 1.5, .5, 1) both;
 }
 .opt.correct.missed { animation: none; }
 .opt.correct.missed::after { content: "ERA ESTA"; }
@@ -307,7 +307,7 @@ main { flex: 1; }
   from { transform: translateY(-50%) rotate(-8deg) scale(2.2); opacity: 0; }
   to { transform: translateY(-50%) rotate(-8deg) scale(1); opacity: 1; }
 }
-.shake { animation: shake .4s steps(8); }
+.shake { animation: shake .4s ease-out; }
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
   20%, 60% { transform: translateX(-6px); }
@@ -333,7 +333,7 @@ main { flex: 1; }
 }
 .scroll::before { top: -10px; }
 .scroll::after { bottom: -10px; }
-.reveal.unroll { animation: unroll .55s steps(6) both; transform-origin: 50% 0; }
+.reveal.unroll { animation: unroll .4s cubic-bezier(.2, .8, .2, 1) both; transform-origin: 50% 0; }
 @keyframes unroll { from { transform: scaleY(.05); } to { transform: none; } }
 
 .verdict { margin: 0 0 12px; font-size: 24px; font-weight: 700; }
